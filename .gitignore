@@ -3,4 +3,5 @@ dist/
 previews/
 .audit/
 **/.audit/
+.vercel/
 .DS_Store

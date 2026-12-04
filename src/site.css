@@ -718,7 +718,7 @@ a {
   width: min(1320px, 100%);
   margin-inline: auto;
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   gap: 16px;
 }

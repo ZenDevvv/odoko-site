@@ -1,0 +1,11 @@
+<!-- Visor on signal orange, full bleed: assets/icon.png. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#C2410C"/>
+  <g transform="translate(512 512) scale(21) translate(-24 -23)">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1B1C1A"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#F6F5F1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6F5F1"/>
+    <rect x="21" y="21.5" width="3" height="5.5" rx="1.5" fill="#1B1C1A"/>
+    <rect x="31" y="21.5" width="3" height="5.5" rx="1.5" fill="#1B1C1A"/>
+  </g>
+</svg>

@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Odoko — Meet Visor, Offline AI for Riders</title>
+<meta name="description" content="Visor is the offline on-device AI riding buddy inside Odoko (Odo ko · My odometer). Gemma 3 1B, ~585 MB, zero cloud, zero signal for Philippine motorcycle riders.">
+<link rel="icon" type="image/svg+xml" href="./assets/img/visor-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./src/site.css">
+</head>
+<body>
+
+<!-- Official Visor Helmet SVG Sprite (Light + Dark-Surface Variants) -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <!-- Light-surface moods -->
+  <symbol id="v-neutral" viewBox="0 0 48 48">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1B1C1A"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#F6F5F1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6F5F1"/>
+    <rect x="21" y="21.5" width="3" height="5.5" rx="1.5" fill="#1B1C1A"/>
+    <rect x="31" y="21.5" width="3" height="5.5" rx="1.5" fill="#1B1C1A"/>
+  </symbol>
+  <symbol id="v-happy" viewBox="0 0 48 48">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1B1C1A"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#F6F5F1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6F5F1"/>
+    <path d="M20.5 25c0-2 4-2 4 0" stroke="#1B1C1A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M30.5 25c0-2 4-2 4 0" stroke="#1B1C1A" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="v-concerned" viewBox="0 0 48 48">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1B1C1A"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#F6F5F1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6D9C9"/>
+    <path d="M20 22l4.5 1.5M35 22l-4.5 1.5" stroke="#1B1C1A" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <rect x="21" y="24" width="3" height="3.5" rx="1.2" fill="#1B1C1A"/>
+    <rect x="31" y="24" width="3" height="3.5" rx="1.2" fill="#1B1C1A"/>
+  </symbol>
+  <symbol id="v-thinking" viewBox="0 0 48 48">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1B1C1A"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#F6F5F1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6F5F1"/>
+    <circle cx="20.5" cy="24" r="1.6" fill="#1B1C1A"/>
+    <circle cx="27" cy="24" r="1.6" fill="#C2410C"/>
+    <circle cx="33.5" cy="24" r="1.6" fill="#1B1C1A"/>
+  </symbol>
+  <symbol id="v-resting" viewBox="0 0 48 48">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1B1C1A"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#F6F5F1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6F5F1"/>
+    <line x1="19.5" y1="24.5" x2="25" y2="24.5" stroke="#1B1C1A" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="29.5" y1="24.5" x2="35" y2="24.5" stroke="#1B1C1A" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- Dark-surface high-contrast variants (outlined shell for #121311 carbon bands) -->
+  <symbol id="v-neutral-dark" viewBox="0 0 48 48">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1F201D" stroke="#F6F5F1" stroke-width="1.6"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#C2410C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6F5F1"/>
+    <rect x="21" y="21.5" width="3" height="5.5" rx="1.5" fill="#121311"/>
+    <rect x="31" y="21.5" width="3" height="5.5" rx="1.5" fill="#121311"/>
+  </symbol>
+  <symbol id="v-happy-dark" viewBox="0 0 48 48">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1F201D" stroke="#F6F5F1" stroke-width="1.6"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#C2410C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6F5F1"/>
+    <path d="M20.5 25c0-2 4-2 4 0" stroke="#121311" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M30.5 25c0-2 4-2 4 0" stroke="#121311" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="v-concerned-dark" viewBox="0 0 48 48">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1F201D" stroke="#F6D9C9" stroke-width="1.8"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#C2410C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6D9C9"/>
+    <path d="M20 22l4.5 1.5M35 22l-4.5 1.5" stroke="#121311" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <rect x="21" y="24" width="3" height="3.5" rx="1.2" fill="#121311"/>
+    <rect x="31" y="24" width="3" height="3.5" rx="1.2" fill="#121311"/>
+  </symbol>
+  <symbol id="v-thinking-dark" viewBox="0 0 48 48">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1F201D" stroke="#F6F5F1" stroke-width="1.6"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#C2410C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6F5F1"/>
+    <circle cx="20.5" cy="24" r="1.6" fill="#121311"/>
+    <circle cx="27" cy="24" r="1.6" fill="#C2410C"/>
+    <circle cx="33.5" cy="24" r="1.6" fill="#121311"/>
+  </symbol>
+  <symbol id="v-resting-dark" viewBox="0 0 48 48">
+    <path d="M7 31C7 15.5 15.5 6 26 6c9.5 0 15 7.5 15 18v10c0 3.3-2.7 6-6 6H13c-3.3 0-6-2.7-6-6z" fill="#1F201D" stroke="#F6F5F1" stroke-width="1.6"/>
+    <path d="M17 9.8c5-2.6 12-2.8 17 0" stroke="#C2410C" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="14" y="18" width="27" height="12" rx="4" fill="#F6F5F1"/>
+    <line x1="19.5" y1="24.5" x2="25" y2="24.5" stroke="#121311" stroke-width="2.4" stroke-linecap="round"/>
+    <line x1="29.5" y1="24.5" x2="35" y2="24.5" stroke="#121311" stroke-width="2.4" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- Floating Adaptive Pill Navigation -->
+<div class="nav-shell" data-nav-shell data-nav-theme="paper">
+  <nav class="nav-pill" aria-label="Primary">
+    <a class="nav-brand" href="#top" aria-label="Odoko home">
+      <svg class="nav-visor" width="22" height="22" aria-hidden="true"><use href="#v-happy" data-nav-visor-use></use></svg>
+      <span>ODOKO</span>
+    </a>
+    <div class="nav-links">
+      <a href="#flight">Visor</a>
+      <a href="#capabilities">Capabilities</a>
+      <a href="#visor">Try Visor</a>
+      <a href="#pricing">Pro ₱199</a>
+    </div>
+    <a class="nav-cta" href="https://github.com/ZenDevvv/odoko-site/releases/download/v1.0.0/odoko-1.0.0.apk" download="odoko-1.0.0.apk">Get Odoko</a>
+  </nav>
+</div>
+
+<main id="main">
+
+  <!-- =========================================================
+       CH 1: CUTOUT HERO (Paper #ECEAE4 — beevrac/cutout-hero)
+       ========================================================= -->
+  <section class="ch-hero" id="top" data-theme="paper" aria-labelledby="hero-heading">
+    <!-- Sweeping Signal Orange Ribbon Curve -->
+    <svg class="hero-ribbon" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="none" aria-hidden="true">
+      <path class="hero-ribbon-path" data-hero-ribbon d="M1500 -40 C1120 140, 980 420, 680 470 C360 520, 210 680, -80 880" stroke="#C2410C" stroke-width="5" stroke-linecap="round" opacity="0.22"/>
+    </svg>
+
+    <h1 class="sr-only" id="hero-heading">Meet Visor — Offline AI for Riders inside Odoko</h1>
+
+    <!-- 3 Massive Edge-to-Edge Display Rows -->
+    <div class="hero-stage" aria-hidden="true">
+      <div class="hero-row" data-hero-row="1">
+        <div class="hero-row-track">
+          <span class="hero-word hero-word--ghost">MEET VISOR</span>
+          <span class="hero-word hero-word--solid">MEET VISOR</span>
+          <span class="hero-word hero-word--ghost">MEET VISOR</span>
+        </div>
+      </div>
+      <div class="hero-row" data-hero-row="-1">
+        <div class="hero-row-track">
+          <span class="hero-word hero-word--ghost">OFFLINE AI</span>
+          <span class="hero-word hero-word--solid">OFFLINE AI</span>
+          <span class="hero-word hero-word--ghost">OFFLINE AI</span>
+        </div>
+      </div>
+      <div class="hero-row" data-hero-row="1">
+        <div class="hero-row-track">
+          <span class="hero-word hero-word--ghost">FOR RIDERS</span>
+          <span class="hero-word hero-word--solid">FOR RIDERS</span>
+          <span class="hero-word hero-word--ghost">FOR RIDERS</span>
+        </div>
+      </div>
+
+      <!-- Flanking Tilted Photo Cutouts -->
+      <figure class="hero-cutout hero-cutout--left" data-hero-cutout="-1">
+        <img src="./assets/img/commonwealth-1200.webp" alt="Motorcycle commuters moving down Commonwealth Avenue, Quezon City" width="1200" height="800" loading="eager">
+        <figcaption class="num">COMMONWEALTH · 18,642 KM</figcaption>
+      </figure>
+
+      <figure class="hero-cutout hero-cutout--right" data-hero-cutout="1">
+        <img src="./assets/img/fuel-gauge-1200.webp" alt="Close-up motorcycle analog fuel gauge" width="1200" height="800" loading="eager">
+        <figcaption class="num" data-bind="heroGaugeCap">27.0 KM/L · ₱2.31/KM</figcaption>
+      </figure>
+
+      <!-- Sculptural Centerpiece Visor Slot (anchor + reduced-motion fallback) -->
+      <div class="hero-visor-float" data-hero-visor-slot>
+        <div class="hero-visor-halo"></div>
+        <svg class="hero-visor-svg" viewBox="0 0 48 48" role="img" aria-label="Visor offline AI helmet mascot">
+          <use href="#v-concerned" data-hero-visor-use></use>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       CH 2: VISOR FLIGHT (Carbon #121311 — otto-objects/story-intro-flight)
+       ========================================================= -->
+  <section class="ch-flight" id="flight" data-theme="carbon" data-flight-runway aria-labelledby="flight-heading">
+    <div class="flight-sticky">
+      <div class="flight-spine" aria-hidden="true"></div>
+
+      <div class="flight-top-meta">
+        <span class="micro-tag micro-tag--dark"><i class="dot dot--signal"></i> ON-DEVICE INTELLIGENCE</span>
+        <span class="micro-tag micro-tag--dark num" data-flight-step>01 / 03 · READING ODO</span>
+      </div>
+
+      <h2 class="sr-only" id="flight-heading">Ask anything, zero cloud, one tap with Visor</h2>
+
+      <!-- 3 Monumental Split Display Rows -->
+      <div class="flight-rows" aria-hidden="true">
+        <div class="flight-row" data-flight-row="0">
+          <span class="flight-half flight-half--left">ASK</span>
+          <span class="flight-half flight-half--right">ANYTHING</span>
+        </div>
+        <div class="flight-row" data-flight-row="1">
+          <span class="flight-half flight-half--left">ZERO</span>
+          <span class="flight-half flight-half--right">CLOUD</span>
+        </div>
+        <div class="flight-row" data-flight-row="2">
+          <span class="flight-half flight-half--left">ONE</span>
+          <span class="flight-half flight-half--right">TAP</span>
+        </div>
+      </div>
+
+      <!-- Static Fallback Visor (visible under reduced motion / no-JS) -->
+      <div class="flight-visor" data-flight-visor-slot aria-hidden="true">
+        <div class="flight-visor-glow"></div>
+        <svg class="flight-visor-svg" viewBox="0 0 48 48">
+          <use href="#v-thinking-dark" data-flight-visor-use></use>
+        </svg>
+        <span class="flight-badge num" data-flight-badge-static>GEMMA 3 1B · LOCAL</span>
+      </div>
+
+      <!-- Visor Face Flash (turns Visor's white visor plate into a circle as #capabilities expands) -->
+      <div class="flight-face-flash" data-flight-face-flash aria-hidden="true"></div>
+
+      <!-- Single Crisp Bottom Line -->
+      <div class="flight-foot">
+        <p class="flight-caption">Gemma 3 1B runs inside your phone. Zero signal required.</p>
+        <div class="flight-dots" aria-hidden="true">
+          <span class="flight-dot is-active" data-flight-dot="0"></span>
+          <span class="flight-dot" data-flight-dot="1"></span>
+          <span class="flight-dot" data-flight-dot="2"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       CH 3: VISOR CAPABILITIES (Paper #ECEAE4 — ordix/sticky-letter-columns)
+       ========================================================= -->
+  <section class="letters-runway" id="capabilities" data-theme="paper" data-letters-runway aria-labelledby="capabilities-heading">
+    <div class="letters-stage" data-letters-stage>
+      <div class="letters-header">
+        <h2 id="capabilities-heading" class="sr-only">Visor Capabilities</h2>
+        <div class="visor-letters" aria-hidden="true" data-visor-letters>
+          <div class="letter-col" data-letter-col="0">
+            <span class="letter-tag num">01 / LOG</span>
+            <span class="letter-glyph">V</span>
+          </div>
+          <div class="letter-col" data-letter-col="1">
+            <span class="letter-tag num">02 / PACE</span>
+            <span class="letter-glyph">I</span>
+          </div>
+          <div class="letter-col" data-letter-col="2">
+            <span class="letter-tag num">03 / COST</span>
+            <span class="letter-glyph">S</span>
+          </div>
+          <div class="letter-col" data-letter-col="3">
+            <span class="letter-tag num">04 / LOCAL</span>
+            <span class="letter-glyph">O</span>
+          </div>
+          <div class="letter-col" data-letter-col="4">
+            <span class="letter-tag num">05 / READY</span>
+            <span class="letter-glyph">R</span>
+          </div>
+        </div>
+        <div class="letters-subrow">
+          <p class="chapter-sub">One odometer reading feeds fuel economy, PMS pace, and real cost.</p>
+          <div class="letters-controls">
+            <span class="bike-pill-inline num" data-bind="capSummary">Honda CB500X · 18,642 km</span>
+            <div class="bike-switch bike-switch--compact" role="group" aria-label="Switch bike in capabilities">
+              <button type="button" class="bike-btn" data-bike="cb500x" aria-pressed="true">CB500X</button>
+              <button type="button" class="bike-btn" data-bike="click125i" aria-pressed="false">Click 125i</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cap-deck" data-cap-deck>
+        <article class="cap-card" data-cap-card="0">
+          <div class="cap-head">
+            <span class="cap-idx num">01</span>
+            <span class="cap-label">FUEL KM/L</span>
+          </div>
+          <div class="cap-figure">
+            <strong class="cap-num num" data-bind="capKml">27.0</strong>
+            <span class="cap-unit">KM/L</span>
+          </div>
+          <div class="cap-visual cap-bars" aria-hidden="true" data-cap-bars>
+            <i style="--h:72%"></i><i style="--h:78%"></i><i style="--h:76%"></i><i style="--h:81%"></i>
+            <i style="--h:74%"></i><i style="--h:62%" class="is-dip"></i><i style="--h:79%"></i><i style="--h:84%"></i>
+          </div>
+          <p class="cap-caption">Real mileage from every fill-up.</p>
+        </article>
+
+        <article class="cap-card cap-card--accent" data-cap-card="1">
+          <div class="cap-head">
+            <span class="cap-idx num">02</span>
+            <span class="cap-label">PACE PMS</span>
+          </div>
+          <div class="cap-figure cap-figure--visor">
+            <svg width="42" height="42" aria-hidden="true"><use href="#v-concerned" data-cap-visor-use></use></svg>
+            <div>
+              <strong class="cap-num cap-num--sm num" data-bind="capPmsVal">142 KM OVER</strong>
+              <span class="cap-unit" data-bind="capPmsItem">ENGINE OIL</span>
+            </div>
+          </div>
+          <div class="cap-meter" aria-hidden="true">
+            <span class="cap-meter-fill" data-cap-pms-bar style="width:94%"></span>
+          </div>
+          <p class="cap-caption">Service alerts timed to riding pace.</p>
+        </article>
+
+        <article class="cap-card" data-cap-card="2">
+          <div class="cap-head">
+            <span class="cap-idx num">03</span>
+            <span class="cap-label">ALL-IN ₱/KM</span>
+          </div>
+          <div class="cap-figure">
+            <strong class="cap-num num" data-bind="totalPerKm">₱5.91</strong>
+            <span class="cap-unit">/ KM</span>
+          </div>
+          <div class="cap-split" aria-hidden="true">
+            <span class="cap-split-fuel num" data-bind="capFuelChip">FUEL ₱2.31</span>
+            <span class="cap-split-pms">PMS + GEAR</span>
+          </div>
+          <p class="cap-caption">Gas, service, and parts combined.</p>
+        </article>
+
+        <article class="cap-card cap-card--dark" data-cap-card="3">
+          <div class="cap-head">
+            <span class="cap-idx num">04</span>
+            <span class="cap-label">.ODOKO BACKUP</span>
+          </div>
+          <div class="cap-figure cap-figure--photo">
+            <img src="./assets/img/fuel-gauge-1200.webp" alt="Analog motorcycle fuel gauge close-up" width="240" height="120" loading="eager">
+            <span class="cap-file-pill" data-bind="capFile">cb500x.odoko</span>
+          </div>
+          <p class="cap-caption">One portable file you own.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       CH 4: TRY VISOR LIVE (Carbon #121311 — bonanza-studios/led-services, covers #capabilities & uncovers #pricing)
+       ========================================================= -->
+  <section class="visor-section" id="visor" data-theme="carbon" data-visor-section aria-labelledby="visor-title">
+    <div class="wrap">
+      <div class="visor-section-head">
+        <div>
+          <span class="micro-tag micro-tag--dark"><i class="dot dot--signal"></i> INTERACTIVE ON-DEVICE DEMO</span>
+          <h2 id="visor-title" class="display-chapter display-chapter--light">TRY VISOR LIVE</h2>
+        </div>
+        <p class="chapter-sub chapter-sub--dark">Ask in plain rider English. Visor computes locally, you confirm.</p>
+      </div>
+
+      <div class="visor-grid">
+        <!-- Col 1: 24px Vertical Signal Orange LED Rail -->
+        <div class="led-rail" aria-hidden="true" data-led-rail>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+
+        <!-- Col 2: Interactive Prompt & Mood Step List -->
+        <div class="visor-controls">
+          <div class="control-group">
+            <span class="micro-label micro-label--dark">ACTIVE BIKE</span>
+            <div class="bike-switch bike-switch--dark" role="group" aria-label="Visor demo bike">
+              <button type="button" class="bike-btn" data-bike="cb500x" aria-pressed="true">Honda CB500X</button>
+              <button type="button" class="bike-btn" data-bike="click125i" aria-pressed="false">Click 125i</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="micro-label micro-label--dark">VISOR MOOD STATE</span>
+            <div class="mood-row" role="group" aria-label="Visor mood selector">
+              <button type="button" class="mood-btn" data-mood="happy" aria-pressed="false">
+                <svg width="26" height="26" aria-hidden="true"><use href="#v-happy-dark"></use></svg>
+                <span>Happy</span>
+              </button>
+              <button type="button" class="mood-btn" data-mood="neutral" aria-pressed="true">
+                <svg width="26" height="26" aria-hidden="true"><use href="#v-neutral-dark"></use></svg>
+                <span>Neutral</span>
+              </button>
+              <button type="button" class="mood-btn" data-mood="concerned" aria-pressed="false">
+                <svg width="26" height="26" aria-hidden="true"><use href="#v-concerned-dark"></use></svg>
+                <span>Alert</span>
+              </button>
+              <button type="button" class="mood-btn" data-mood="thinking" aria-pressed="false">
+                <svg width="26" height="26" aria-hidden="true"><use href="#v-thinking-dark"></use></svg>
+                <span>Think</span>
+              </button>
+              <button type="button" class="mood-btn" data-mood="resting" aria-pressed="false">
+                <svg width="26" height="26" aria-hidden="true"><use href="#v-resting-dark"></use></svg>
+                <span>Rest</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="micro-label micro-label--dark">RIDER PROMPTS</span>
+            <ol class="prompt-steps" data-prompt-steps>
+              <li>
+                <button type="button" class="prompt-step" data-prompt="gas" data-on="true" aria-pressed="true">
+                  <span class="step-idx num">01</span>
+                  <span class="step-q">How much gas for 250 km?</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="prompt-step" data-prompt="log" data-on="false" aria-pressed="false">
+                  <span class="step-idx num">02</span>
+                  <span class="step-q">Log 11.4 L at ₱62.50</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="prompt-step" data-prompt="health" data-on="false" aria-pressed="false">
+                  <span class="step-idx num">03</span>
+                  <span class="step-q">Is my bike healthy?</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="prompt-step" data-prompt="cost" data-on="false" aria-pressed="false">
+                  <span class="step-idx num">04</span>
+                  <span class="step-q">Cost this year?</span>
+                </button>
+              </li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Col 3: Sticky Angled Dark Isometric Visor Console Bezel -->
+        <div class="visor-console-wrap">
+          <div class="visor-bezel" data-visor-bezel>
+            <div class="bezel-chrome">
+              <div class="bezel-status">
+                <span class="dot dot--signal" aria-hidden="true"></span>
+                <span>VISOR CONSOLE · GEMMA 3 1B</span>
+              </div>
+              <span class="bezel-bike num" data-console-bike>CB500X · OFFLINE</span>
+            </div>
+
+            <div class="bezel-face-row">
+              <div class="bezel-avatar" data-console-avatar>
+                <svg width="64" height="64" aria-hidden="true"><use href="#v-neutral-dark" data-console-visor-use></use></svg>
+              </div>
+              <div class="bezel-dialogue" aria-live="polite">
+                <span class="bezel-prompt-echo" data-console-echo>"How much gas for 250 km?"</span>
+                <p class="bezel-answer" data-console-answer>At <strong>27.0 km/L</strong>, 250 km needs <strong>9.3 L</strong> (~<strong>₱579</strong> at ₱62.50/L).</p>
+              </div>
+            </div>
+
+            <!-- Action Draft Card (shown/highlighted when prompt === 'log') -->
+            <div class="bezel-draft" data-console-draft hidden>
+              <div>
+                <span class="micro-label micro-label--dark">LOCAL LOG DRAFT</span>
+                <strong data-draft-summary>+11.4 L · ₱712.50 · Odo 18,950 km</strong>
+              </div>
+              <button type="button" class="btn-confirm" data-confirm-log>Confirm</button>
+            </div>
+
+            <!-- Live Distance Calculator + Round Trip + Dot-Matrix Gauge -->
+            <div class="bezel-calc">
+              <div class="calc-top">
+                <label class="calc-label" for="trip-slider">
+                  RIDE DISTANCE <strong class="num" data-calc-dist>250 km</strong>
+                </label>
+                <button type="button" class="roundtrip-btn" data-roundtrip aria-pressed="false">
+                  Round trip ×2
+                </button>
+              </div>
+              <input id="trip-slider" class="trip-slider" type="range" min="40" max="600" step="10" value="250" data-trip-slider>
+
+              <div class="calc-readouts num">
+                <div>
+                  <span class="micro-label micro-label--dark">FUEL NEEDED</span>
+                  <strong class="calc-val" data-calc-liters>9.3 L</strong>
+                </div>
+                <div>
+                  <span class="micro-label micro-label--dark">GAS ESTIMATE</span>
+                  <strong class="calc-val calc-val--signal" data-calc-pesos>₱579</strong>
+                </div>
+                <div>
+                  <span class="micro-label micro-label--dark">ALL-IN COST</span>
+                  <strong class="calc-val" data-calc-allin>₱1,478</strong>
+                </div>
+              </div>
+
+              <div class="matrix-gauge" aria-hidden="true" data-matrix-gauge>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       CH 5: PAY ONCE. RIDE FOREVER. (Paper #ECEAE4 — mandelo/fanned-methodology, uncovered by #visor)
+       ========================================================= -->
+  <section class="pricing-band" id="pricing" data-theme="paper" data-pricing-runway aria-labelledby="pricing-title">
+    <div class="pricing-sticky-wrap">
+      <div class="pricing-stage" data-pricing-stage>
+        <div class="wrap">
+          <div class="visor-section-head visor-section-head--compact">
+            <div>
+              <span class="micro-tag"><i class="dot dot--signal"></i> HONEST PRICING</span>
+              <h2 id="pricing-title" class="display-chapter">PAY ONCE. RIDE FOREVER.</h2>
+            </div>
+            <p class="chapter-sub">No monthly cloud tax because Visor runs on your phone.</p>
+          </div>
+
+          <div class="deck-grid" data-pricing-deck>
+            <!-- Card 1: Warm Surface -->
+            <article class="price-card price-card--surface" data-price-card="0">
+              <div class="price-top">
+                <span class="price-tier">FREE FOREVER</span>
+                <strong class="price-amt num">₱0</strong>
+              </div>
+              <ul class="price-list">
+                <li>1 active motorcycle</li>
+                <li>Unlimited manual fuel &amp; PMS logs</li>
+                <li>5 daily Visor asks offline</li>
+                <li>Local <code>.odoko</code> backup &amp; restore</li>
+              </ul>
+              <a class="btn btn--carbon btn--full" href="https://github.com/ZenDevvv/odoko-site/releases/download/v1.0.0/odoko-1.0.0.apk" download="odoko-1.0.0.apk">Start Free</a>
+            </article>
+
+            <!-- Card 2: Signal Orange Center Hero -->
+            <article class="price-card price-card--signal" data-price-card="1">
+              <div class="price-top">
+                <span class="price-tier">VISOR PRO · ONE-TIME</span>
+                <strong class="price-amt num">₱199</strong>
+              </div>
+              <ul class="price-list">
+                <li>Unlimited motorcycles in one garage</li>
+                <li>Unlimited daily Visor asks</li>
+                <li>Pace-predicted PMS &amp; cost alerts</li>
+                <li>CSV ledger &amp; full <code>.odoko</code> export</li>
+              </ul>
+              <a class="btn btn--paper btn--full" href="https://github.com/ZenDevvv/odoko-site/releases/download/v1.0.0/odoko-1.0.0.apk" download="odoko-1.0.0.apk">Unlock Once</a>
+            </article>
+
+            <!-- Card 3: Carbon Dark -->
+            <article class="price-card price-card--carbon" data-price-card="2">
+              <div class="price-top">
+                <span class="price-tier">LOCAL-FIRST · .ODOKO</span>
+                <strong class="price-amt num">0 SUBS</strong>
+              </div>
+              <ul class="price-list">
+                <li>Zero accounts or login walls</li>
+                <li>Zero trackers or ad SDKs</li>
+                <li>Move bikes between phones in seconds</li>
+                <li>Your data never leaves your pocket</li>
+              </ul>
+              <a class="btn btn--ghost-light btn--full" href="#faq">How Backup Works</a>
+            </article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- =========================================================
+       CH 6: RIDER FAQ (Paper #ECEAE4 — normal scroll + parallax)
+       ========================================================= -->
+  <section class="ch-faq" id="faq" data-theme="paper" data-faq-section aria-labelledby="faq-heading">
+    <div class="wrap">
+      <div class="faq-block">
+        <div class="faq-left" data-faq-left>
+          <span class="micro-tag"><i class="dot dot--signal"></i> QUICK ANSWERS</span>
+          <h2 class="faq-heading" id="faq-heading">RIDER FAQ</h2>
+          <p class="faq-lead">Everything you need before installing Odoko.</p>
+        </div>
+
+        <div class="faq-list" data-faq-list>
+          <details class="faq-item" open>
+            <summary class="faq-summary">
+              <span>Does Visor really work with zero mobile signal?</span>
+              <span class="faq-icon" aria-hidden="true"><i></i><i></i></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Yes—Gemma 3 1B downloads once (~585 MB) and runs entirely on your Android phone with no cloud calls.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Why Android 12+ and at least 6 GB RAM?</span>
+              <span class="faq-icon" aria-hidden="true"><i></i><i></i></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Local 1B inference needs 6 GB+ RAM so Visor replies in under a second without slowing down navigation.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>What happens after 5 daily Visor asks on Free?</span>
+              <span class="faq-icon" aria-hidden="true"><i></i><i></i></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Manual fuel, PMS, and spend logging stay unlimited forever, or unlock unlimited Visor once for ₱199.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Where are my fuel logs and receipts stored?</span>
+              <span class="faq-icon" aria-hidden="true"><i></i><i></i></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Everything lives locally on your phone with no account required, and exports cleanly to a single .odoko file.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary class="faq-summary">
+              <span>Can I track both a daily scooter and a weekend bike?</span>
+              <span class="faq-icon" aria-hidden="true"><i></i><i></i></span>
+            </summary>
+            <div class="faq-answer">
+              <p>Yes—Visor Pro unlocks unlimited bikes so every odometer, oil schedule, and peso-per-km stays separate.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+</main>
+
+<!-- Continuous Travelling Visor Stage (Hero Center → Ch 2 Flight) -->
+<div class="visor-stage" id="visor-stage" aria-hidden="true">
+  <div class="visor-rig" id="visor-rig" data-visor-rig>
+    <div class="visor-rig-halo" data-visor-halo></div>
+    <div class="visor-rig-glow" data-visor-glow></div>
+    <div class="visor-rig-bob" data-visor-bob>
+      <svg class="visor-rig-svg visor-rig-svg--light" viewBox="0 0 48 48">
+        <use href="#v-concerned" data-rig-light-use></use>
+      </svg>
+      <svg class="visor-rig-svg visor-rig-svg--dark" viewBox="0 0 48 48">
+        <use href="#v-thinking-dark" data-rig-dark-use></use>
+      </svg>
+    </div>
+    <span class="flight-badge num visor-rig-badge" data-flight-badge>GEMMA 3 1B · LOCAL</span>
+  </div>
+</div>
+
+<!-- =========================================================
+     CH 7: SIGNAL ORANGE CURTAIN FOOTER (#C2410C — finalfinal/electric-blue-footer)
+     ========================================================= -->
+<footer class="ch-footer" id="download" data-theme="signal" data-footer-curtain>
+  <div class="wrap footer-inner">
+    <div class="footer-ledger">
+      <span class="footer-meta num">ODO KO · MY ODOMETER</span>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="#top">Top</a>
+        <a href="#flight">Flight</a>
+        <a href="#capabilities">Capabilities</a>
+        <a href="#visor">Try Visor</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+      <span class="footer-meta num">OFFLINE · ANDROID 12+</span>
+    </div>
+
+    <div class="footer-mid" data-footer-mid>
+      <div class="footer-hero-group">
+        <svg class="footer-visor" width="84" height="84" aria-hidden="true"><use href="#v-happy-dark"></use></svg>
+        <div>
+          <p class="footer-kicker">READY FOR YOUR NEXT FILL-UP</p>
+          <p class="footer-headline">KNOW EVERY KILOMETER. KEEP EVERY PESO.</p>
+        </div>
+      </div>
+
+      <div class="footer-cta-col">
+        <a class="btn btn--carbon btn--lg" href="https://github.com/ZenDevvv/odoko-site/releases/download/v1.0.0/odoko-1.0.0.apk" download="odoko-1.0.0.apk">Get Odoko for Android</a>
+        <span class="footer-spec num">v1.0.0 APK · Gemma 3 1B · ~585 MB</span>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="footer-wordmark" data-footer-wordmark aria-hidden="true">VISOR · ODOKO</div>
+      <div class="footer-colophon">
+        <span>© Odoko · Built for Philippine motorcycle riders</span>
+        <span>Photos via Wikimedia Commons: E911a, Pittigrilli · CC BY-SA 4.0</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="./assets/vendor/lenis.min.js" defer></script>
+<script src="./src/main.js" defer></script>
+</body>
+</html>

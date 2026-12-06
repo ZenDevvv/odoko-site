@@ -148,16 +148,92 @@
     updateCalcAndAnswer();
   }
 
-  function setMood(mood) {
+  let moodSwapTimer = 0;
+  let moodShakeTimer = 0;
+  let moodPopTimer = 0;
+  let promptSwapTimer = 0;
+
+  function triggerAvatarPop(avatarEl) {
+    if (!avatarEl || reducedMotion) return;
+    if (moodPopTimer) {
+      clearTimeout(moodPopTimer);
+      moodPopTimer = 0;
+    }
+    avatarEl.classList.remove('is-mood-pop');
+    void avatarEl.offsetWidth;
+    avatarEl.classList.add('is-mood-pop');
+    moodPopTimer = window.setTimeout(() => {
+      moodPopTimer = 0;
+      avatarEl.classList.remove('is-mood-pop');
+    }, 320);
+  }
+
+  function setMood(mood, { animate = false, popAvatar = false } = {}) {
+    const prevMood = activeMood;
     activeMood = mood;
-    setVisorUse($('[data-console-visor-use]'), mood, true);
     $$('[data-mood]').forEach((btn) => {
       const isMatch = btn.dataset.mood === mood;
       btn.setAttribute('aria-pressed', isMatch ? 'true' : 'false');
     });
+
+    const visorUse = $('[data-console-visor-use]');
+    const cardEl = $('[data-visor-card]');
+    const avatarEl = $('[data-console-avatar]');
+
+    if (moodSwapTimer) {
+      clearTimeout(moodSwapTimer);
+      moodSwapTimer = 0;
+    }
+    if (moodShakeTimer) {
+      clearTimeout(moodShakeTimer);
+      moodShakeTimer = 0;
+    }
+
+    if (!animate || reducedMotion || !cardEl) {
+      if (cardEl) cardEl.classList.remove('is-shaking');
+      setVisorUse(visorUse, mood, true);
+      if (popAvatar && prevMood !== mood) {
+        triggerAvatarPop(avatarEl);
+      } else if (avatarEl && !popAvatar) {
+        avatarEl.classList.remove('is-mood-pop');
+      }
+      return;
+    }
+
+    if (moodPopTimer) {
+      clearTimeout(moodPopTimer);
+      moodPopTimer = 0;
+    }
+    cardEl.classList.remove('is-shaking');
+    if (avatarEl) avatarEl.classList.remove('is-mood-pop');
+    // Force reflow so rapid consecutive clicks restart the shake cleanly
+    void cardEl.offsetWidth;
+    cardEl.classList.add('is-shaking');
+
+    // Swap Visor mood right as the card shake peaks, then pop the avatar tile
+    moodSwapTimer = window.setTimeout(() => {
+      moodSwapTimer = 0;
+      setVisorUse(visorUse, mood, true);
+      triggerAvatarPop(avatarEl);
+    }, 225);
+
+    moodShakeTimer = window.setTimeout(() => {
+      moodShakeTimer = 0;
+      cardEl.classList.remove('is-shaking');
+    }, 460);
   }
 
-  function updateCalcAndAnswer() {
+  function setDraftOpen(draftEl, confirmBtn, isOpen) {
+    if (draftEl) {
+      draftEl.dataset.open = isOpen ? 'true' : 'false';
+      draftEl.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    }
+    if (confirmBtn) {
+      confirmBtn.tabIndex = isOpen ? 0 : -1;
+    }
+  }
+
+  function updateCalcAndAnswer({ resetConfirm = false } = {}) {
     const bike = BIKES[activeBikeKey];
     const effectiveKm = roundTrip ? tripKm * 2 : tripKm;
     const liters = effectiveKm / bike.kml;
@@ -190,25 +266,69 @@
       if (answerEl) {
         answerEl.innerHTML = `At <strong>${bike.kml.toFixed(1)} km/L</strong>, ${effectiveKm} km needs <strong>${liters.toFixed(1)} L</strong> (~<strong>₱${gasCost.toLocaleString()}</strong> at ₱${bike.price.toFixed(2)}/L).`;
       }
-      if (draftEl) draftEl.hidden = true;
+      setDraftOpen(draftEl, confirmBtn, false);
     } else if (activePrompt === 'log') {
       if (echoEl) echoEl.textContent = `"Log 11.4 L at ₱${bike.price.toFixed(2)}"`;
       if (answerEl) answerEl.innerHTML = bike.logAnswer;
-      if (draftEl) draftEl.hidden = false;
+      if (draftSummaryEl) draftSummaryEl.textContent = bike.draftSummary;
+      if (confirmBtn && resetConfirm) {
+        confirmBtn.textContent = 'Confirm';
+        confirmBtn.classList.remove('is-done');
+      }
+      setDraftOpen(draftEl, confirmBtn, true);
+    } else if (activePrompt === 'health') {
+      if (echoEl) echoEl.textContent = `"${PROMPT_LABELS.health}"`;
+      if (answerEl) answerEl.innerHTML = bike.healthAnswer;
+      setDraftOpen(draftEl, confirmBtn, false);
+    } else {
+      if (echoEl) echoEl.textContent = `"${PROMPT_LABELS.cost}"`;
+      if (answerEl) answerEl.innerHTML = bike.costAnswer;
+      setDraftOpen(draftEl, confirmBtn, false);
+    }
+  }
+
+  function transitionPromptContent(nextMood) {
+    const dialogueEl = $('[data-console-dialogue]');
+    const draftEl = $('[data-console-draft]');
+    const draftSummaryEl = $('[data-draft-summary]');
+    const confirmBtn = $('[data-confirm-log]');
+    const bike = BIKES[activeBikeKey];
+
+    if (promptSwapTimer) {
+      clearTimeout(promptSwapTimer);
+      promptSwapTimer = 0;
+    }
+
+    if (reducedMotion || !dialogueEl) {
+      setMood(nextMood);
+      updateCalcAndAnswer({ resetConfirm: true });
+      return;
+    }
+
+    // Begin smooth draft drawer expand/collapse immediately alongside the text cross-fade
+    if (activePrompt === 'log') {
       if (draftSummaryEl) draftSummaryEl.textContent = bike.draftSummary;
       if (confirmBtn) {
         confirmBtn.textContent = 'Confirm';
         confirmBtn.classList.remove('is-done');
       }
-    } else if (activePrompt === 'health') {
-      if (echoEl) echoEl.textContent = `"${PROMPT_LABELS.health}"`;
-      if (answerEl) answerEl.innerHTML = bike.healthAnswer;
-      if (draftEl) draftEl.hidden = true;
+      setDraftOpen(draftEl, confirmBtn, true);
     } else {
-      if (echoEl) echoEl.textContent = `"${PROMPT_LABELS.cost}"`;
-      if (answerEl) answerEl.innerHTML = bike.costAnswer;
-      if (draftEl) draftEl.hidden = true;
+      setDraftOpen(draftEl, confirmBtn, false);
     }
+
+    dialogueEl.classList.remove('is-entering');
+    dialogueEl.classList.add('is-exiting');
+
+    promptSwapTimer = window.setTimeout(() => {
+      promptSwapTimer = 0;
+      setMood(nextMood, { popAvatar: true });
+      updateCalcAndAnswer({ resetConfirm: false });
+      dialogueEl.classList.remove('is-exiting');
+      dialogueEl.classList.add('is-entering');
+      void dialogueEl.offsetWidth;
+      dialogueEl.classList.remove('is-entering');
+    }, 130);
   }
 
   // Event listeners for interactive controls
@@ -221,28 +341,33 @@
 
   $$('[data-prompt]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      activePrompt = btn.dataset.prompt;
+      const nextPrompt = btn.dataset.prompt;
+      const changed = nextPrompt !== activePrompt;
+      activePrompt = nextPrompt;
       $$('[data-prompt]').forEach((other) => {
         const isOn = other === btn;
         other.dataset.on = isOn ? 'true' : 'false';
         other.setAttribute('aria-pressed', isOn ? 'true' : 'false');
       });
+      let nextMood = 'happy';
       if (activePrompt === 'health') {
-        setMood(BIKES[activeBikeKey].capUrgent ? 'concerned' : 'happy');
+        nextMood = BIKES[activeBikeKey].capUrgent ? 'concerned' : 'happy';
       } else if (activePrompt === 'log') {
-        setMood('thinking');
+        nextMood = 'thinking';
       } else if (activePrompt === 'cost') {
-        setMood('neutral');
-      } else {
-        setMood('happy');
+        nextMood = 'neutral';
       }
-      updateCalcAndAnswer();
+      if (changed) {
+        transitionPromptContent(nextMood);
+      } else {
+        setMood(nextMood, { popAvatar: true });
+      }
     });
   });
 
   $$('[data-mood]').forEach((pill) => {
     pill.addEventListener('click', () => {
-      setMood(pill.dataset.mood);
+      setMood(pill.dataset.mood, { animate: true });
     });
   });
 
@@ -331,8 +456,10 @@
   const capCards = $$('[data-cap-card]');
 
   const visorSection = $('[data-visor-section]');
+  const ledRail = $('[data-led-rail]');
   const ledDots = $$('[data-led-rail] i');
   const visorBezel = $('[data-visor-bezel]');
+  const visorCard = $('[data-visor-card]');
 
   const pricingRunway = $('[data-pricing-runway]');
   const priceCards = $$('[data-price-card]');
@@ -358,6 +485,24 @@
 
   const visorPose = { cx: 720, cy: 450, s: 1, rz: 0, rx: 0, ry: 0, cf: 0, badge: 0, op: 1, initialized: false };
   const visorTarget = { cx: 720, cy: 450, s: 1, rz: 0, rx: 0, ry: 0, cf: 0, badge: 0, op: 1 };
+
+  // Smooth C² damped pose for Ch 4 3D Visor Console card (eliminates entry/exit start-stop kinks)
+  const bezelPose = { ty: -14, ry: -14.5, rx: 13, sx: -22, sy: 34, active: false, initialized: false };
+  const bezelTarget = { ty: -14, ry: -14.5, rx: 13, sx: -22, sy: 34, active: false };
+
+  function applyBezelPose(p) {
+    if (!visorBezel) return;
+    if (p.active) {
+      visorBezel.style.transform =
+        `translate3d(0, ${p.ty.toFixed(2)}px, 0) rotateY(${p.ry.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg)`;
+      if (visorCard) {
+        visorCard.style.setProperty('--bezel-shadow-x', `${p.sx.toFixed(1)}px`);
+        visorCard.style.setProperty('--bezel-shadow-y', `${p.sy.toFixed(1)}px`);
+      }
+    } else {
+      visorBezel.style.transform = `translate3d(0, ${p.ty.toFixed(2)}px, 0)`;
+    }
+  }
 
   function measureVisorFlight() {
     const vw = window.innerWidth || 1440;
@@ -492,10 +637,23 @@
 
   function updateScrollScene(y = window.scrollY) {
     updateNavPolarity(y);
-    if (reducedMotion) return;
 
     const vw = window.innerWidth || 1440;
     const vh = window.innerHeight || 900;
+
+    if (reducedMotion) {
+      if (visorSection && ledDots.length) {
+        const vr = visorSection.getBoundingClientRect();
+        const vp = clamp((vh * 0.8 - vr.top) / Math.max(1, vr.height), 0, 1);
+        const litCount = clamp(Math.round(1 + vp * (ledDots.length - 1)), 1, ledDots.length);
+        ledDots.forEach((dot, idx) => {
+          dot.classList.toggle('is-lit', idx < litCount);
+          dot.classList.toggle('is-head', idx === litCount - 1);
+        });
+      }
+      return;
+    }
+
     const isMobile = vw <= 960;
     const isNarrow = vw <= 640;
 
@@ -731,23 +889,49 @@
     }
 
     // ---------------------------------------------------------
-    // CH 4: Try Visor Live (LED Rail + Angled Bezel, Covers #capabilities & Uncovers #pricing)
+    // CH 4: Try Visor Live (Fixed LED Progress Rail + Top-Left -> Bottom-Right 3D Console Drift)
     // ---------------------------------------------------------
     if (visorSection) {
       const vr = visorSection.getBoundingClientRect();
-      const vp = clamp((vh - vr.top) / Math.max(1, vh + vr.height), 0, 1);
-      const litCount = clamp(Math.round(4 + vp * 12), 4, ledDots.length);
+      const isPinnedDesktop = !isMobile && vr.height > vh * 1.15;
+      const vp = isPinnedDesktop
+        ? sectionProgress(visorSection)
+        : clamp((vh * 0.8 - vr.top) / Math.max(1, vr.height), 0, 1);
+
+      const litCount = clamp(Math.round(1 + vp * (ledDots.length - 1)), 1, ledDots.length);
+      if (ledRail) {
+        ledRail.style.setProperty('--scroll-progress', vp.toFixed(3));
+      }
       ledDots.forEach((dot, idx) => {
-        dot.classList.toggle('is-lit', idx < litCount);
+        const isLit = idx < litCount;
+        dot.classList.toggle('is-lit', isLit);
+        dot.classList.toggle('is-head', idx === litCount - 1);
       });
 
       if (visorBezel && !isMobile) {
-        const ry = lerp(-8.5, -2.5, vp) + smoothPtrX * 3.2;
-        const rx = lerp(4.5, 0.8, vp) - smoothPtrY * 2.4;
-        const ty = lerp(18, -10, vp);
-        visorBezel.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) rotateY(${ry.toFixed(2)}deg) rotateX(${rx.toFixed(2)}deg)`;
+        // Span full visible entry + pinned + exit lifecycle so the card starts and settles
+        // off-screen with C² zero-velocity / zero-acceleration shoulders (no abrupt start/stop)
+        const travel = Math.max(1, vr.height - vh);
+        const entryPad = vh * 0.85;
+        const exitPad = vh * 0.85;
+        const fullP = clamp((-vr.top + entryPad) / Math.max(1, travel + entryPad + exitPad), 0, 1);
+        const easeP = smootherstep(fullP);
+
+        const startY = -Math.round(clamp(vh * 0.016, 10, 16));
+        const endY = Math.round(clamp(vh * 0.105, 48, 94));
+        bezelTarget.ty = lerp(startY, endY, easeP);
+        bezelTarget.ry = lerp(-14.5, 14.5, easeP) + smoothPtrX * 2.2;
+        bezelTarget.rx = lerp(13, -13, easeP) - smoothPtrY * 1.6;
+        bezelTarget.sx = lerp(-22, 22, easeP);
+        bezelTarget.sy = lerp(34, 14, easeP);
+        bezelTarget.active = true;
       } else if (visorBezel) {
-        visorBezel.style.transform = `translate3d(0, ${lerp(14, 0, smoothstep(0.05, 0.45, vp)).toFixed(1)}px, 0)`;
+        bezelTarget.ty = lerp(14, 0, smootherstep(clamp((vp - 0.05) / 0.4, 0, 1)));
+        bezelTarget.ry = 0;
+        bezelTarget.rx = 0;
+        bezelTarget.sx = 0;
+        bezelTarget.sy = 24;
+        bezelTarget.active = false;
       }
     }
 
@@ -835,6 +1019,11 @@
       visorPose.initialized = true;
       applyVisorPose(visorPose);
     }
+    if (visorBezel && !reducedMotion) {
+      Object.assign(bezelPose, bezelTarget);
+      bezelPose.initialized = true;
+      applyBezelPose(bezelPose);
+    }
   }
 
   function tick(now) {
@@ -845,6 +1034,7 @@
     const targetY = window.scrollY;
     const yAlpha = 1 - Math.exp(-28 * dt);
     const pAlpha = 1 - Math.exp(-24 * dt);
+    const bezelAlpha = 1 - Math.exp(-11 * dt);
     const ptrAlpha = 1 - Math.exp(-16 * dt);
 
     renderY = Math.abs(targetY - renderY) < 0.25 ? targetY : lerp(renderY, targetY, yAlpha);
@@ -883,10 +1073,32 @@
         Math.abs(visorPose.op - visorTarget.op) < 0.004;
     }
 
+    let bezelSettled = true;
+    if (visorBezel) {
+      if (!bezelPose.initialized || bezelPose.active !== bezelTarget.active) {
+        Object.assign(bezelPose, bezelTarget);
+        bezelPose.initialized = true;
+      } else {
+        bezelPose.ty = lerp(bezelPose.ty, bezelTarget.ty, bezelAlpha);
+        bezelPose.ry = lerp(bezelPose.ry, bezelTarget.ry, bezelAlpha);
+        bezelPose.rx = lerp(bezelPose.rx, bezelTarget.rx, bezelAlpha);
+        bezelPose.sx = lerp(bezelPose.sx, bezelTarget.sx, bezelAlpha);
+        bezelPose.sy = lerp(bezelPose.sy, bezelTarget.sy, bezelAlpha);
+      }
+      applyBezelPose(bezelPose);
+
+      bezelSettled =
+        Math.abs(bezelPose.ty - bezelTarget.ty) < 0.08 &&
+        Math.abs(bezelPose.ry - bezelTarget.ry) < 0.04 &&
+        Math.abs(bezelPose.rx - bezelTarget.rx) < 0.04 &&
+        Math.abs(bezelPose.sx - bezelTarget.sx) < 0.1 &&
+        Math.abs(bezelPose.sy - bezelTarget.sy) < 0.1;
+    }
+
     const ptrSettled = Math.abs(ptrX - smoothPtrX) < 0.002 && Math.abs(ptrY - smoothPtrY) < 0.002;
     const scrollSettled = Math.abs(targetY - renderY) < 0.25;
 
-    if (!scrollSettled || !visorSettled || !ptrSettled) {
+    if (!scrollSettled || !visorSettled || !bezelSettled || !ptrSettled) {
       rafId = requestAnimationFrame(tick);
     } else {
       renderY = targetY;
@@ -896,6 +1108,10 @@
       if (continuousVisor) {
         Object.assign(visorPose, visorTarget);
         applyVisorPose(visorPose);
+      }
+      if (visorBezel) {
+        Object.assign(bezelPose, bezelTarget);
+        applyBezelPose(bezelPose);
       }
       lastFrameTime = 0;
     }
@@ -927,7 +1143,9 @@
       const y = window.scrollY;
       const jump = Math.abs(y - lastObservedY);
       lastObservedY = y;
-      if (jump > 60 && (!lenis || !lenis.isScrolling)) {
+      if (reducedMotion) {
+        updateScrollScene(y);
+      } else if (jump > 260 && (!lenis || !lenis.isScrolling)) {
         snapImmediately();
       } else {
         scheduleTick();

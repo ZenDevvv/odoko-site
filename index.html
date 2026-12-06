@@ -338,148 +338,156 @@
        CH 4: TRY VISOR LIVE (Carbon #121311 — bonanza-studios/led-services, covers #capabilities & uncovers #pricing)
        ========================================================= -->
   <section class="visor-section" id="visor" data-theme="carbon" data-visor-section aria-labelledby="visor-title">
-    <div class="wrap">
-      <div class="visor-section-head">
-        <div>
-          <h2 id="visor-title" class="display-chapter display-chapter--light">TRY VISOR LIVE</h2>
-        </div>
-        <p class="chapter-sub chapter-sub--dark">Ask in plain rider English. Visor computes locally, you confirm.</p>
-      </div>
-
-      <div class="visor-grid">
-        <!-- Col 1: 24px Vertical Signal Orange LED Rail -->
-        <div class="led-rail" aria-hidden="true" data-led-rail>
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <div class="visor-sticky" data-visor-sticky>
+      <div class="wrap">
+        <div class="visor-section-head">
+          <div>
+            <h2 id="visor-title" class="display-chapter display-chapter--light">TRY VISOR LIVE</h2>
+          </div>
+          <p class="chapter-sub chapter-sub--dark">Ask in plain rider English. Visor computes locally, you confirm.</p>
         </div>
 
-        <!-- Col 2: Interactive Prompt & Mood Step List -->
-        <div class="visor-controls">
-          <div class="control-group">
-            <span class="micro-label micro-label--dark">ACTIVE BIKE</span>
-            <div class="bike-switch bike-switch--dark" role="group" aria-label="Visor demo bike">
-              <button type="button" class="bike-btn" data-bike="cb500x" aria-pressed="true">Honda CB500X</button>
-              <button type="button" class="bike-btn" data-bike="click125i" aria-pressed="false">Click 125i</button>
+        <div class="visor-grid">
+          <!-- Col 1: 24px Fixed Vertical Signal Orange LED Progress Rail -->
+          <div class="led-rail" aria-hidden="true" data-led-rail>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+
+          <!-- Col 2: Interactive Prompt & Mood Step List -->
+          <div class="visor-controls">
+            <div class="control-group">
+              <span class="micro-label micro-label--dark">ACTIVE BIKE</span>
+              <div class="bike-switch bike-switch--dark" role="group" aria-label="Visor demo bike">
+                <button type="button" class="bike-btn" data-bike="cb500x" aria-pressed="true">Honda CB500X</button>
+                <button type="button" class="bike-btn" data-bike="click125i" aria-pressed="false">Click 125i</button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="micro-label micro-label--dark">VISOR MOOD STATE</span>
+              <div class="mood-row" role="group" aria-label="Visor mood selector">
+                <button type="button" class="mood-btn" data-mood="happy" aria-pressed="false">
+                  <svg width="26" height="26" aria-hidden="true"><use href="#v-happy-dark"></use></svg>
+                  <span>Happy</span>
+                </button>
+                <button type="button" class="mood-btn" data-mood="neutral" aria-pressed="true">
+                  <svg width="26" height="26" aria-hidden="true"><use href="#v-neutral-dark"></use></svg>
+                  <span>Neutral</span>
+                </button>
+                <button type="button" class="mood-btn" data-mood="concerned" aria-pressed="false">
+                  <svg width="26" height="26" aria-hidden="true"><use href="#v-concerned-dark"></use></svg>
+                  <span>Alert</span>
+                </button>
+                <button type="button" class="mood-btn" data-mood="thinking" aria-pressed="false">
+                  <svg width="26" height="26" aria-hidden="true"><use href="#v-thinking-dark"></use></svg>
+                  <span>Think</span>
+                </button>
+                <button type="button" class="mood-btn" data-mood="resting" aria-pressed="false">
+                  <svg width="26" height="26" aria-hidden="true"><use href="#v-resting-dark"></use></svg>
+                  <span>Rest</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <span class="micro-label micro-label--dark">RIDER PROMPTS</span>
+              <ol class="prompt-steps" data-prompt-steps>
+                <li>
+                  <button type="button" class="prompt-step" data-prompt="gas" data-on="true" aria-pressed="true">
+                    <span class="step-idx num">01</span>
+                    <span class="step-q">How much gas for 250 km?</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="prompt-step" data-prompt="log" data-on="false" aria-pressed="false">
+                    <span class="step-idx num">02</span>
+                    <span class="step-q">Log 11.4 L at ₱62.50</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="prompt-step" data-prompt="health" data-on="false" aria-pressed="false">
+                    <span class="step-idx num">03</span>
+                    <span class="step-q">Is my bike healthy?</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="prompt-step" data-prompt="cost" data-on="false" aria-pressed="false">
+                    <span class="step-idx num">04</span>
+                    <span class="step-q">Cost this year?</span>
+                  </button>
+                </li>
+              </ol>
             </div>
           </div>
 
-          <div class="control-group">
-            <span class="micro-label micro-label--dark">VISOR MOOD STATE</span>
-            <div class="mood-row" role="group" aria-label="Visor mood selector">
-              <button type="button" class="mood-btn" data-mood="happy" aria-pressed="false">
-                <svg width="26" height="26" aria-hidden="true"><use href="#v-happy-dark"></use></svg>
-                <span>Happy</span>
-              </button>
-              <button type="button" class="mood-btn" data-mood="neutral" aria-pressed="true">
-                <svg width="26" height="26" aria-hidden="true"><use href="#v-neutral-dark"></use></svg>
-                <span>Neutral</span>
-              </button>
-              <button type="button" class="mood-btn" data-mood="concerned" aria-pressed="false">
-                <svg width="26" height="26" aria-hidden="true"><use href="#v-concerned-dark"></use></svg>
-                <span>Alert</span>
-              </button>
-              <button type="button" class="mood-btn" data-mood="thinking" aria-pressed="false">
-                <svg width="26" height="26" aria-hidden="true"><use href="#v-thinking-dark"></use></svg>
-                <span>Think</span>
-              </button>
-              <button type="button" class="mood-btn" data-mood="resting" aria-pressed="false">
-                <svg width="26" height="26" aria-hidden="true"><use href="#v-resting-dark"></use></svg>
-                <span>Rest</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="control-group">
-            <span class="micro-label micro-label--dark">RIDER PROMPTS</span>
-            <ol class="prompt-steps" data-prompt-steps>
-              <li>
-                <button type="button" class="prompt-step" data-prompt="gas" data-on="true" aria-pressed="true">
-                  <span class="step-idx num">01</span>
-                  <span class="step-q">How much gas for 250 km?</span>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="prompt-step" data-prompt="log" data-on="false" aria-pressed="false">
-                  <span class="step-idx num">02</span>
-                  <span class="step-q">Log 11.4 L at ₱62.50</span>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="prompt-step" data-prompt="health" data-on="false" aria-pressed="false">
-                  <span class="step-idx num">03</span>
-                  <span class="step-q">Is my bike healthy?</span>
-                </button>
-              </li>
-              <li>
-                <button type="button" class="prompt-step" data-prompt="cost" data-on="false" aria-pressed="false">
-                  <span class="step-idx num">04</span>
-                  <span class="step-q">Cost this year?</span>
-                </button>
-              </li>
-            </ol>
-          </div>
-        </div>
-
-        <!-- Col 3: Sticky Angled Dark Isometric Visor Console Bezel -->
-        <div class="visor-console-wrap">
-          <div class="visor-bezel" data-visor-bezel>
-            <div class="bezel-chrome">
-              <div class="bezel-status">
-                <span class="dot dot--signal" aria-hidden="true"></span>
-                <span>VISOR CONSOLE · GEMMA 3 1B</span>
-              </div>
-              <span class="bezel-bike num" data-console-bike>CB500X · OFFLINE</span>
-            </div>
-
-            <div class="bezel-face-row">
-              <div class="bezel-avatar" data-console-avatar>
-                <svg width="64" height="64" aria-hidden="true"><use href="#v-neutral-dark" data-console-visor-use></use></svg>
-              </div>
-              <div class="bezel-dialogue" aria-live="polite">
-                <span class="bezel-prompt-echo" data-console-echo>"How much gas for 250 km?"</span>
-                <p class="bezel-answer" data-console-answer>At <strong>27.0 km/L</strong>, 250 km needs <strong>9.3 L</strong> (~<strong>₱579</strong> at ₱62.50/L).</p>
-              </div>
-            </div>
-
-            <!-- Action Draft Card (shown/highlighted when prompt === 'log') -->
-            <div class="bezel-draft" data-console-draft hidden>
-              <div>
-                <span class="micro-label micro-label--dark">LOCAL LOG DRAFT</span>
-                <strong data-draft-summary>+11.4 L · ₱712.50 · Odo 18,950 km</strong>
-              </div>
-              <button type="button" class="btn-confirm" data-confirm-log>Confirm</button>
-            </div>
-
-            <!-- Live Distance Calculator + Round Trip + Dot-Matrix Gauge -->
-            <div class="bezel-calc">
-              <div class="calc-top">
-                <label class="calc-label" for="trip-slider">
-                  RIDE DISTANCE <strong class="num" data-calc-dist>250 km</strong>
-                </label>
-                <button type="button" class="roundtrip-btn" data-roundtrip aria-pressed="false">
-                  Round trip ×2
-                </button>
-              </div>
-              <input id="trip-slider" class="trip-slider" type="range" min="40" max="600" step="10" value="250" data-trip-slider>
-
-              <div class="calc-readouts num">
-                <div>
-                  <span class="micro-label micro-label--dark">FUEL NEEDED</span>
-                  <strong class="calc-val" data-calc-liters>9.3 L</strong>
+          <!-- Col 3: 3D Angled Dark Isometric Visor Console Bezel -->
+          <div class="visor-console-wrap">
+            <div class="visor-bezel-stage" data-visor-bezel>
+              <div class="visor-bezel" data-visor-card>
+                <div class="bezel-chrome">
+                  <div class="bezel-status">
+                    <span class="dot dot--signal" aria-hidden="true"></span>
+                    <span>VISOR CONSOLE · GEMMA 3 1B</span>
+                  </div>
+                  <span class="bezel-bike num" data-console-bike>CB500X · OFFLINE</span>
                 </div>
-                <div>
-                  <span class="micro-label micro-label--dark">GAS ESTIMATE</span>
-                  <strong class="calc-val calc-val--signal" data-calc-pesos>₱579</strong>
-                </div>
-                <div>
-                  <span class="micro-label micro-label--dark">ALL-IN COST</span>
-                  <strong class="calc-val" data-calc-allin>₱1,478</strong>
-                </div>
-              </div>
 
-              <div class="matrix-gauge" aria-hidden="true" data-matrix-gauge>
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-                <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                <div class="bezel-face-row">
+                  <div class="bezel-avatar" data-console-avatar>
+                    <svg width="64" height="64" aria-hidden="true"><use href="#v-neutral-dark" data-console-visor-use></use></svg>
+                  </div>
+                  <div class="bezel-dialogue" data-console-dialogue aria-live="polite">
+                    <span class="bezel-prompt-echo" data-console-echo>"How much gas for 250 km?"</span>
+                    <p class="bezel-answer" data-console-answer>At <strong>27.0 km/L</strong>, 250 km needs <strong>9.3 L</strong> (~<strong>₱579</strong> at ₱62.50/L).</p>
+                  </div>
+                </div>
+
+                <!-- Action Draft Card (smoothly expands when prompt === 'log') -->
+                <div class="bezel-draft-collapse" data-console-draft data-open="false" aria-hidden="true">
+                  <div class="bezel-draft-inner">
+                    <div class="bezel-draft">
+                      <div>
+                        <span class="micro-label micro-label--dark">LOCAL LOG DRAFT</span>
+                        <strong data-draft-summary>+11.4 L · ₱712.50 · Odo 18,950 km</strong>
+                      </div>
+                      <button type="button" class="btn-confirm" data-confirm-log tabindex="-1">Confirm</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Live Distance Calculator + Round Trip + Dot-Matrix Gauge -->
+                <div class="bezel-calc">
+                  <div class="calc-top">
+                    <label class="calc-label" for="trip-slider">
+                      RIDE DISTANCE <strong class="num" data-calc-dist>250 km</strong>
+                    </label>
+                    <button type="button" class="roundtrip-btn" data-roundtrip aria-pressed="false">
+                      Round trip ×2
+                    </button>
+                  </div>
+                  <input id="trip-slider" class="trip-slider" type="range" min="40" max="600" step="10" value="250" data-trip-slider>
+
+                  <div class="calc-readouts num">
+                    <div>
+                      <span class="micro-label micro-label--dark">FUEL NEEDED</span>
+                      <strong class="calc-val" data-calc-liters>9.3 L</strong>
+                    </div>
+                    <div>
+                      <span class="micro-label micro-label--dark">GAS ESTIMATE</span>
+                      <strong class="calc-val calc-val--signal" data-calc-pesos>₱579</strong>
+                    </div>
+                    <div>
+                      <span class="micro-label micro-label--dark">ALL-IN COST</span>
+                      <strong class="calc-val" data-calc-allin>₱1,478</strong>
+                    </div>
+                  </div>
+
+                  <div class="matrix-gauge" aria-hidden="true" data-matrix-gauge>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

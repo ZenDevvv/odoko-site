@@ -1389,7 +1389,9 @@ a {
 }
 
 .visor-bezel-stage {
-  transform: translate3d(0, -14px, 0) rotateY(-14.5deg) rotateX(13deg);
+  width: calc(100% - 56px);
+  margin-inline: auto;
+  transform: translate3d(-46px, -23px, 0) rotateY(-14.5deg) rotateX(13deg);
   transform-style: preserve-3d;
   will-change: transform;
 }
@@ -2237,6 +2239,7 @@ a {
   }
 
   .visor-bezel-stage {
+    width: 100%;
     transform: none !important;
   }
 
@@ -2536,6 +2539,10 @@ a {
     transform: none !important;
     animation: none !important;
     opacity: 1 !important;
+  }
+
+  .visor-bezel-stage {
+    width: 100% !important;
   }
 
   .ch-footer {

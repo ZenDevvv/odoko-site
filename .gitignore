@@ -6,4 +6,3 @@ previews/
 .vercel/
 .DS_Store
 .vercel
-.env*

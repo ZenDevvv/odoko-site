@@ -487,14 +487,14 @@
   const visorTarget = { cx: 720, cy: 450, s: 1, rz: 0, rx: 0, ry: 0, cf: 0, badge: 0, op: 1 };
 
   // Smooth C² damped pose for Ch 4 3D Visor Console card (eliminates entry/exit start-stop kinks)
-  const bezelPose = { ty: -14, ry: -14.5, rx: 13, sx: -22, sy: 34, active: false, initialized: false };
-  const bezelTarget = { ty: -14, ry: -14.5, rx: 13, sx: -22, sy: 34, active: false };
+  const bezelPose = { tx: -46, ty: -23, ry: -14.5, rx: 13, sx: -24, sy: 34, active: false, initialized: false };
+  const bezelTarget = { tx: -46, ty: -23, ry: -14.5, rx: 13, sx: -24, sy: 34, active: false };
 
   function applyBezelPose(p) {
     if (!visorBezel) return;
     if (p.active) {
       visorBezel.style.transform =
-        `translate3d(0, ${p.ty.toFixed(2)}px, 0) rotateY(${p.ry.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg)`;
+        `translate3d(${p.tx.toFixed(2)}px, ${p.ty.toFixed(2)}px, 0) rotateY(${p.ry.toFixed(2)}deg) rotateX(${p.rx.toFixed(2)}deg)`;
       if (visorCard) {
         visorCard.style.setProperty('--bezel-shadow-x', `${p.sx.toFixed(1)}px`);
         visorCard.style.setProperty('--bezel-shadow-y', `${p.sy.toFixed(1)}px`);
@@ -917,15 +917,19 @@
         const fullP = clamp((-vr.top + entryPad) / Math.max(1, travel + entryPad + exitPad), 0, 1);
         const easeP = smootherstep(fullP);
 
-        const startY = -Math.round(clamp(vh * 0.016, 10, 16));
-        const endY = Math.round(clamp(vh * 0.105, 48, 94));
+        const startX = -Math.round(clamp(vw * 0.032, 24, 46));
+        const endX = Math.round(clamp(vw * 0.038, 28, 54));
+        const startY = -Math.round(clamp(vh * 0.026, 16, 26));
+        const endY = Math.round(clamp(vh * 0.092, 48, 84));
+        bezelTarget.tx = lerp(startX, endX, easeP);
         bezelTarget.ty = lerp(startY, endY, easeP);
         bezelTarget.ry = lerp(-14.5, 14.5, easeP) + smoothPtrX * 2.2;
         bezelTarget.rx = lerp(13, -13, easeP) - smoothPtrY * 1.6;
-        bezelTarget.sx = lerp(-22, 22, easeP);
+        bezelTarget.sx = lerp(-24, 24, easeP);
         bezelTarget.sy = lerp(34, 14, easeP);
         bezelTarget.active = true;
       } else if (visorBezel) {
+        bezelTarget.tx = 0;
         bezelTarget.ty = lerp(14, 0, smootherstep(clamp((vp - 0.05) / 0.4, 0, 1)));
         bezelTarget.ry = 0;
         bezelTarget.rx = 0;
@@ -1079,6 +1083,7 @@
         Object.assign(bezelPose, bezelTarget);
         bezelPose.initialized = true;
       } else {
+        bezelPose.tx = lerp(bezelPose.tx, bezelTarget.tx, bezelAlpha);
         bezelPose.ty = lerp(bezelPose.ty, bezelTarget.ty, bezelAlpha);
         bezelPose.ry = lerp(bezelPose.ry, bezelTarget.ry, bezelAlpha);
         bezelPose.rx = lerp(bezelPose.rx, bezelTarget.rx, bezelAlpha);
@@ -1088,6 +1093,7 @@
       applyBezelPose(bezelPose);
 
       bezelSettled =
+        Math.abs(bezelPose.tx - bezelTarget.tx) < 0.08 &&
         Math.abs(bezelPose.ty - bezelTarget.ty) < 0.08 &&
         Math.abs(bezelPose.ry - bezelTarget.ry) < 0.04 &&
         Math.abs(bezelPose.rx - bezelTarget.rx) < 0.04 &&
